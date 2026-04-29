@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamNest - Student Authentication</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 50px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input::placeholder {
+            color: #999;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .success-message {
+            color: #27ae60;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-error {
+            background-color: #ffe6e6;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        .alert-success {
+            background-color: #e6ffe6;
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background-color: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        .help-section {
+            background-color: #f9fafb;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .help-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .help-content {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .help-list {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        .help-list li {
+            margin-bottom: 6px;
+        }
+
+        .help-highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">📚</div>
+            <h1>ExamNest</h1>
+            <p>Online Examination System</p>
+        </div>
+
+        <div class="info-box">
+            <strong>Demo Credentials:</strong> Use any Student ID (e.g., CS001), select your course and branch to proceed.
+        </div>
+
+        <div class="help-section">
+            <div class="help-title">ℹ️ Application URL</div>
+            <div class="help-content">
+                Access the ExamNest platform at: <span class="help-highlight">http://localhost:9000</span>
+                <br><br>
+                <strong>Important Features:</strong>
+                <ul class="help-list">
+                    <li>✅ <strong>Question Notes:</strong> Write notes for each question to help you remember key concepts</li>
+                    <li>✅ <strong>Auto-save:</strong> Your notes and answers are automatically saved</li>
+                    <li>✅ <strong>Topic Selection:</strong> For Knapsack, Greedy, and Hashing, filter questions by specific topics</li>
+                    <li>✅ <strong>Real-time Timer:</strong> Track your time with audio/visual warnings</li>
+                    <li>✅ <strong>Question Navigator:</strong> Jump to any question using the number buttons</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="alert alert-error" id="errorAlert"></div>
+        <div class="alert alert-success" id="successAlert"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="studentId">Student ID *</label>
+                <input 
+                    type="text" 
+                    id="studentId" 
+                    name="student_id" 
+                    placeholder="e.g., CS001" 
+                    required
+                >
+                <div class="error-message" id="studentIdError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="course">Course *</label>
+                <select id="course" name="course" required>
+                    <option value="">Select Course</option>
+                    <option value="BTech">B.Tech</option>
+                    <option value="BCA">BCA</option>
+                    <option value="BCS">BCS</option>
+                </select>
+                <div class="error-message" id="courseError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="branch">Branch *</label>
+                <select id="branch" name="branch" required>
+                    <option value="">Select Branch</option>
+                    <option value="CSE">Computer Science Engineering</option>
+                    <option value="ECE">Electronics & Communication</option>
+                    <option value="ME">Mechanical Engineering</option>
+                    <option value="General">General</option>
+                </select>
+                <div class="error-message" id="branchError"></div>
+            </div>
+
+            <button type="submit" class="btn-login" id="submitBtn">
+                Login
+            </button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #667eea; font-size: 14px;">Verifying credentials...</p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const errorAlert = document.getElementById('errorAlert');
+        const successAlert = document.getElementById('successAlert');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Clear previous alerts
+            errorAlert.classList.remove('show');
+            successAlert.classList.remove('show');
+
+            // Validate inputs
+            const studentId = document.getElementById('studentId').value.trim();
+            const course = document.getElementById('course').value;
+            const branch = document.getElementById('branch').value;
+
+            if (!studentId) {
+                showError('Please enter your Student ID');
+                return;
+            }
+
+            if (!course) {
+                showError('Please select a course');
+                return;
+            }
+
+            if (!branch) {
+                showError('Please select a branch');
+                return;
+            }
+
+            // Show loading state
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        student_id: studentId,
+                        course: course,
+                        branch: branch
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Save to localStorage for dashboard
+                    localStorage.setItem('student_id', studentId);
+                    localStorage.setItem('course', course);
+                    localStorage.setItem('branch', branch);
+                    
+                    showSuccess('Login successful! Redirecting...');
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 1500);
+                } else {
+                    showError(data.message || 'Login failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('An error occurred. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+
+        function showError(message) {
+            errorAlert.textContent = message;
+            errorAlert.classList.add('show');
+            errorAlert.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showSuccess(message) {
+            successAlert.textContent = message;
+            successAlert.classList.add('show');
+        }
+    </script>
+</body>
+</html>

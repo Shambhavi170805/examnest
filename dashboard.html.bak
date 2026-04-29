@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamNest - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .navbar-brand span {
+            font-size: 28px;
+            margin-right: 10px;
+        }
+
+        .navbar-info {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .navbar-info p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .navbar-info strong {
+            display: block;
+            font-size: 15px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid white;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .welcome-section h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .subject-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        .subject-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .subject-card h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .subject-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .btn-select {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-select:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-error {
+            background-color: #ffe6e6;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 30px;
+            border: 1px solid #888;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 14px;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-cancel, .btn-submit {
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-cancel:hover {
+            background-color: #d0d0d0;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-brand">
+            <span>📚</span> ExamNest
+        </div>
+        <div class="navbar-info">
+            <div>
+                <p>Student ID:</p>
+                <strong id="studentIdDisplay"></strong>
+            </div>
+            <div>
+                <p>Course | Branch:</p>
+                <strong id="courseDisplay"></strong>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h1>Welcome to Your Dashboard! 👋</h1>
+            <p>Select a subject below to start your test. Each subject contains carefully curated questions covering various difficulty levels.</p>
+        </div>
+
+        <div class="alert alert-error" id="errorAlert"></div>
+
+        <h2 style="margin: 30px 0 20px 0; color: #333; font-size: 20px;">Regular Subjects</h2>
+        <div id="subjectsContainer" class="subjects-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading subjects...</p>
+            </div>
+        </div>
+
+        <h2 style="margin: 40px 0 20px 0; color: #333; font-size: 20px;">Algorithm Practice</h2>
+        <div id="algorithmsContainer" class="subjects-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading algorithms...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test Configuration Modal -->
+    <div id="testModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h2 id="modalTitle">Start Test</h2>
+            </div>
+
+            <form id="testForm">
+                <div class="form-group" id="topicGroupContainer" style="display:none;">
+                    <label for="topic">Select Topic:</label>
+                    <select id="topic" name="topic">
+                        <option value="">Loading topics...</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="algorithmTopicsContainer" style="display:none;">
+                    <label>Select Topics:</label>
+                    <div id="topicsCheckboxes"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="numQuestions">Number of Questions:</label>
+                    <input type="number" id="numQuestions" name="num_questions" min="1" max="50" value="5" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="difficulty">Difficulty Level:</label>
+                    <select id="difficulty" name="difficulty">
+                        <option value="all">All Levels</option>
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="timeLimit">Time Limit (minutes):</label>
+                    <input type="number" id="timeLimit" name="time_limit" min="5" max="180" value="30" required>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">Start Test</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let selectedSubject = null;
+        let selectedAlgorithm = null;
+        let isAlgorithm = false;
+        let selectedTopics = [];
+        const topicRequiredSubjects = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Display user info
+            const studentId = localStorage.getItem('student_id');
+            const course = localStorage.getItem('course');
+            const branch = localStorage.getItem('branch');
+
+            if (!studentId || !course || !branch) {
+                window.location.href = '/';
+                return;
+            }
+
+            document.getElementById('studentIdDisplay').textContent = studentId;
+            document.getElementById('courseDisplay').textContent = `${course} - ${branch}`;
+
+            // Load subjects and algorithms
+            await loadSubjects(course, branch);
+            await loadAlgorithms();
+        });
+
+        async function loadSubjects(course, branch) {
+            try {
+                const response = await fetch(`/api/subjects?course=${course}&branch=${branch}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    displaySubjects(data.subjects);
+                } else {
+                    showError('Failed to load subjects');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('An error occurred while loading subjects');
+            }
+        }
+
+        async function loadAlgorithms() {
+            try {
+                const response = await fetch('/api/algorithm-types');
+                const data = await response.json();
+
+                if (data.success) {
+                    displayAlgorithms(data.algorithms);
+                } else {
+                    showError('Failed to load algorithms');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('An error occurred while loading algorithms');
+            }
+        }
+
+        function displaySubjects(subjects) {
+            const container = document.getElementById('subjectsContainer');
+            
+            if (subjects.length === 0) {
+                container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #666;">No subjects available for your selection.</p>';
+                return;
+            }
+
+            const icons = {
+                'Data Structures and Algorithms': '🏗️',
+                'Database Management': '🗄️',
+                'Web Development': '🌐',
+                'Digital Circuits': '⚡',
+                'Signals and Systems': '📡',
+                'Microprocessors': '💾',
+                'Thermodynamics': '🔥',
+                'Mechanics': '⚙️',
+                'Heat Transfer': '🌡️'
+            };
+
+            container.innerHTML = subjects.map(subject => `
+                <div class="subject-card" onclick="selectSubject('${subject}')">
+                    <div class="subject-icon">${icons[subject] || '📚'}</div>
+                    <h3>${subject}</h3>
+                    <p>Test your knowledge on this subject</p>
+                    <button type="button" class="btn-select">Start Test</button>
+                </div>
+            `).join('');
+        }
+
+        function displayAlgorithms(algorithms) {
+            const container = document.getElementById('algorithmsContainer');
+            
+            if (Object.keys(algorithms).length === 0) {
+                container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #666;">No algorithms available.</p>';
+                return;
+            }
+
+            container.innerHTML = Object.entries(algorithms).map(([algo, info]) => `
+                <div class="subject-card" onclick="selectAlgorithm('${algo}')">
+                    <div class="subject-icon">${info.icon}</div>
+                    <h3>${algo}</h3>
+                    <p>${info.description}</p>
+                    <button type="button" class="btn-select">Start Practice</button>
+                </div>
+            `).join('');
+        }
+
+        function selectSubject(subject) {
+            selectedSubject = subject;
+            selectedAlgorithm = null;
+            isAlgorithm = false;
+            document.getElementById('modalTitle').textContent = `Start Test: ${subject}`;
+            document.getElementById('topicGroupContainer').style.display = 'none';
+            document.getElementById('algorithmTopicsContainer').style.display = 'none';
+            document.getElementById('testModal').style.display = 'block';
+        }
+
+        async function selectAlgorithm(algorithm) {
+            selectedAlgorithm = algorithm;
+            selectedSubject = null;
+            isAlgorithm = true;
+            selectedTopics = [];
+            
+            document.getElementById('modalTitle').textContent = `${algorithm} Practice`;
+            document.getElementById('topicGroupContainer').style.display = 'none';
+            document.getElementById('algorithmTopicsContainer').style.display = 'block';
+            
+            // Load topics for this algorithm
+            await loadAlgorithmTopics(algorithm);
+            document.getElementById('testModal').style.display = 'block';
+        }
+
+        async function loadAlgorithmTopics(algorithm) {
+            try {
+                const response = await fetch(`/api/algorithm-topics/${algorithm}`);
+                const data = await response.json();
+
+                if (data.success && data.topics.length > 0) {
+                    const container = document.getElementById('topicsCheckboxes');
+                    container.innerHTML = data.topics.map(topic => `
+                        <label style="display: block; margin: 8px 0; cursor: pointer;">
+                            <input type="checkbox" value="${topic}" class="topic-checkbox" onchange="updateSelectedTopics()">
+                            <span>${topic}</span>
+                        </label>
+                    `).join('');
+                } else {
+                    document.getElementById('topicsCheckboxes').innerHTML = '<p style="color: #e74c3c;">No topics available</p>';
+                }
+            } catch (error) {
+                console.error('Error loading topics:', error);
+                document.getElementById('topicsCheckboxes').innerHTML = '<p style="color: #e74c3c;">Error loading topics</p>';
+            }
+        }
+
+        function updateSelectedTopics() {
+            const checkboxes = document.querySelectorAll('.topic-checkbox:checked');
+            selectedTopics = Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        function closeModal() {
+            document.getElementById('testModal').style.display = 'none';
+            selectedSubject = null;
+            selectedAlgorithm = null;
+            isAlgorithm = false;
+            selectedTopics = [];
+        }
+
+        document.getElementById('testForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const numQuestions = document.getElementById('numQuestions').value;
+            const difficulty = document.getElementById('difficulty').value;
+            const timeLimit = document.getElementById('timeLimit').value;
+
+            if (isAlgorithm) {
+                // Algorithm test
+                if (selectedTopics.length === 0) {
+                    alert('Please select at least one topic');
+                    return;
+                }
+                localStorage.setItem('test_type', 'algorithm');
+                localStorage.setItem('test_algorithm', selectedAlgorithm);
+                localStorage.setItem('test_algorithm_topics', JSON.stringify(selectedTopics));
+            } else {
+                // Regular subject test
+                localStorage.setItem('test_type', 'subject');
+                localStorage.setItem('test_subject', selectedSubject);
+                localStorage.removeItem('test_algorithm');
+                localStorage.removeItem('test_algorithm_topics');
+            }
+
+            localStorage.setItem('num_questions', numQuestions);
+            localStorage.setItem('difficulty', difficulty);
+            localStorage.setItem('time_limit', timeLimit);
+
+            // Redirect to test page
+            window.location.href = '/test';
+        });
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('testModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function showError(message) {
+            const alert = document.getElementById('errorAlert');
+            alert.textContent = message;
+            alert.classList.add('show');
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                localStorage.clear();
+                window.location.href = '/';
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

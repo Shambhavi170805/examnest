@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamNest - Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar-brand {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .test-info {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .timer {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .timer.warning {
+            background: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .test-content {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .question-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .question-marks {
+            background: #f0f4ff;
+            padding: 8px 16px;
+            border-radius: 5px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .answer-options {
+            margin-bottom: 30px;
+        }
+
+        .notes-section {
+            background: #f9fafb;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .notes-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .notes-title-icon {
+            font-size: 18px;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 1px solid #d0d0d0;
+            border-radius: 5px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .notes-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background-color: #f9fafb;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 15px;
+            margin-top: 3px;
+            cursor: pointer;
+        }
+
+        .option input[type="radio"]:checked {
+            accent-color: #667eea;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background-color: #f0f4ff;
+        }
+
+        .option-text {
+            flex: 1;
+            color: #555;
+            font-size: 15px;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-prev {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background-color: #d0d0d0;
+        }
+
+        .btn-next, .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .question-navigator {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .navigator-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .navigator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 8px;
+        }
+
+        .navigator-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .navigator-btn:hover {
+            border-color: #667eea;
+        }
+
+        .navigator-btn.current {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .navigator-btn.answered {
+            background-color: #e6ffe6;
+            border-color: #27ae60;
+        }
+
+        .navigator-btn.unanswered {
+            background-color: #ffe6e6;
+            border-color: #e74c3c;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal-box h2 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-confirm, .btn-cancel {
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #e0e0e0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-left">
+            <div class="navbar-brand">📚 ExamNest</div>
+            <div class="test-info" id="testInfo"></div>
+        </div>
+        <div class="timer" id="timer"></div>
+    </div>
+
+    <div class="container">
+        <div class="question-navigator" id="navigatorContainer"></div>
+
+        <div class="alert alert-warning" id="warningAlert"></div>
+
+        <div class="test-content" id="testContent">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading questions...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeout Modal -->
+    <div class="modal-overlay" id="timeoutModal">
+        <div class="modal-box">
+            <h2>⏰ Time's Up!</h2>
+            <p>Your test time has ended. Click below to submit your answers.</p>
+            <div class="modal-buttons">
+                <button class="btn-confirm" onclick="submitTest()">Submit Test</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let questions = [];
+        let answers = {};
+        let timeRemaining = 0;
+        let timerInterval = null;
+        
+        // Test configuration
+        const testType = localStorage.getItem('test_type') || 'subject';
+        const testSubject = localStorage.getItem('test_subject');
+        const testAlgorithm = localStorage.getItem('test_algorithm');
+        const algorithmTopics = testType === 'algorithm' ? JSON.parse(localStorage.getItem('test_algorithm_topics') || '[]') : [];
+        const subjectTopics = testType === 'subject' ? JSON.parse(localStorage.getItem('test_subject_topics') || '[]') : [];
+        const testTopics = testType === 'algorithm' ? algorithmTopics : subjectTopics;
+        const totalMarksNeeded = parseInt(localStorage.getItem('total_marks_needed')) || 50;
+        const difficulty = localStorage.getItem('difficulty') || 'all';
+        const timeLimit = localStorage.getItem('time_limit') || 30;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Validate test configuration
+            if (testType === 'subject' && !testSubject) {
+                window.location.href = '/dashboard';
+                return;
+            }
+            if (testType === 'algorithm' && !testAlgorithm) {
+                window.location.href = '/dashboard';
+                return;
+            }
+
+            const testDisplay = testType === 'algorithm' ? 
+                `Algorithm: ${testAlgorithm} | Topics: ${testTopics.join(', ')}` :
+                `Subject: ${testSubject}`;
+            document.getElementById('testInfo').textContent = `${testDisplay} | Total Marks: ${totalMarksNeeded} | Difficulty: ${difficulty}`;
+
+            // Load questions
+            await loadQuestions();
+            
+            // Start timer
+            timeRemaining = timeLimit * 60;
+            startTimer();
+        });
+
+        async function loadQuestions() {
+            try {
+                let requestBody;
+                let endpoint;
+
+                if (testType === 'algorithm') {
+                    endpoint = '/api/algorithm-questions';
+                    requestBody = {
+                        algorithm: testAlgorithm,
+                        topics: algorithmTopics,
+                        difficulty: difficulty,
+                        num_questions: Math.ceil(totalMarksNeeded / 5) // Estimate based on marks
+                    };
+                } else {
+                    endpoint = '/api/generate-questions-by-marks';
+                    requestBody = {
+                        subject: testSubject,
+                        topics: subjectTopics,
+                        difficulty: difficulty,
+                        total_marks_needed: totalMarksNeeded
+                    };
+                }
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.questions && data.questions.length > 0) {
+                    questions = data.questions;
+                    displayQuestion(0);
+                    renderNavigator();
+                } else {
+                    showWarning(data.message || 'Failed to load questions. Please try again.');
+                    document.getElementById('testContent').innerHTML = '<p style="color: red; text-align: center;">No questions available for this selection.</p>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showWarning('An error occurred while loading questions');
+            }
+        }
+
+        function displayQuestion(index) {
+            if (index < 0 || index >= questions.length) return;
+
+            currentQuestion = index;
+            const question = questions[index];
+            const questionId = question.id;
+            const savedNotes = getNotes(questionId) || '';
+            const questionType = question.question_type || 'MCQ';
+
+            let html = `
+                <div class="question-header">
+                    <div class="question-number">Question ${index + 1} of ${questions.length} ${questionType === 'Descriptive' ? '📝 (Descriptive)' : '(MCQ)'}</div>
+                    <div class="question-marks">${question.marks} Marks</div>
+                </div>
+                <div class="question-text">${question.question_text}</div>`;
+
+            // Render based on question type
+            if (questionType === 'Descriptive') {
+                // Descriptive question - show textarea
+                html += `
+                <div class="answer-options">
+                    <div class="notes-section">
+                        <div class="notes-title">
+                            <span class="notes-title-icon">✍️</span>
+                            Write Your Answer
+                        </div>
+                        <textarea class="notes-textarea" id="descriptiveAnswer" placeholder="Write your detailed answer here..." style="min-height: 150px;"></textarea>
+                        <div class="notes-hint">Write a comprehensive answer to this descriptive question</div>
+                    </div>
+                </div>`;
+            } else {
+                // MCQ question - show options
+                html += `
+                <div class="answer-options">
+                    <label class="option">
+                        <input type="radio" name="answer" value="A">
+                        <span class="option-text">A) ${question.option_a || 'Option A'}</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="B">
+                        <span class="option-text">B) ${question.option_b || 'Option B'}</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="C">
+                        <span class="option-text">C) ${question.option_c || 'Option C'}</span>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="answer" value="D">
+                        <span class="option-text">D) ${question.option_d || 'Option D'}</span>
+                    </label>
+                </div>`;
+            }
+                html += `
+                <div class="notes-section">
+                    <div class="notes-title">
+                        <span class="notes-title-icon">📝</span>
+                        Important Notes for this Question
+                    </div>
+                    <textarea class="notes-textarea" id="questionNotes" placeholder="Write your important notes, key concepts, or hints about this question..."></textarea>
+                    <div class="notes-hint">💡 Your notes will be saved automatically when you move to the next question</div>
+                </div>
+                <div class="navigation-buttons">
+                    <button class="btn btn-prev" ${index === 0 ? 'disabled' : ''} onclick="goToPrevious()">← Previous</button>
+                    ${index === questions.length - 1 ? 
+                        '<button class="btn btn-submit" onclick="confirmSubmit()">Submit Test</button>' : 
+                        '<button class="btn btn-next" onclick="goToNext()">Next →</button>'
+                    }
+                </div>
+            `;
+
+            document.getElementById('testContent').innerHTML = html;
+
+            // Set saved notes
+            document.getElementById('questionNotes').value = savedNotes;
+
+            // Restore saved answer based on question type
+            if (questionType === 'Descriptive') {
+                // Restore descriptive answer
+                const savedAnswer = answers[index] || '';
+                const descriptiveAnswer = document.getElementById('descriptiveAnswer');
+                if (descriptiveAnswer) {
+                    descriptiveAnswer.value = savedAnswer;
+                    descriptiveAnswer.addEventListener('input', (e) => {
+                        answers[currentQuestion] = e.target.value;
+                        updateNavigator();
+                    });
+                }
+            } else {
+                // Restore MCQ answer
+                if (answers[index]) {
+                    const radio = document.querySelector(`input[value="${answers[index]}"]`);
+                    if (radio) {
+                        radio.checked = true;
+                        radio.parentElement.classList.add('selected');
+                    }
+                }
+
+                // Add event listeners to radio buttons
+                document.querySelectorAll('input[name="answer"]').forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                        e.target.parentElement.classList.add('selected');
+                        answers[currentQuestion] = e.target.value;
+                        updateNavigator();
+                    });
+                });
+            }
+
+            // Add event listener to notes textarea for auto-save
+            document.getElementById('questionNotes').addEventListener('input', (e) => {
+                saveNotes(questionId, e.target.value);
+            });
+
+            const testDisplay = testType === 'algorithm' ? 
+                `Algorithm: ${testAlgorithm} | Topics: ${testTopics.join(', ')}` :
+                `Subject: ${testSubject}`;
+            const actualTotalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
+            const testInfo = `${testDisplay} | Question ${index + 1} of ${questions.length} | Total Marks: ${actualTotalMarks} | Difficulty: ${difficulty}`;
+            document.getElementById('testInfo').textContent = testInfo;
+        }
+
+        function renderNavigator() {
+            const html = `
+                <div class="navigator-title">Questions Navigator</div>
+                <div class="navigator-grid">
+                    ${questions.map((q, i) => `
+                        <button class="navigator-btn ${i === 0 ? 'current' : ''} ${answers[i] !== undefined ? 'answered' : 'unanswered'}" 
+                                onclick="goToQuestion(${i})">
+                            ${i + 1}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('navigatorContainer').innerHTML = html;
+        }
+
+        function updateNavigator() {
+            document.querySelectorAll('.navigator-btn').forEach((btn, i) => {
+                btn.classList.remove('current');
+                btn.classList.remove('answered', 'unanswered');
+                
+                if (i === currentQuestion) {
+                    btn.classList.add('current');
+                } else if (answers[i] !== undefined) {
+                    btn.classList.add('answered');
+                } else {
+                    btn.classList.add('unanswered');
+                }
+            });
+        }
+
+        function goToQuestion(index) {
+            displayQuestion(index);
+            updateNavigator();
+        }
+
+        function goToPrevious() {
+            if (currentQuestion > 0) {
+                displayQuestion(currentQuestion - 1);
+                updateNavigator();
+            }
+        }
+
+        function goToNext() {
+            if (currentQuestion < questions.length - 1) {
+                displayQuestion(currentQuestion + 1);
+                updateNavigator();
+            }
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timeoutModal').classList.add('show');
+                    return;
+                }
+
+                if (timeRemaining <= 300) { // 5 minutes warning
+                    document.getElementById('timer').classList.add('warning');
+                }
+
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timer').textContent = `⏱️ ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function confirmSubmit() {
+            const unanswered = questions.length - Object.keys(answers).length;
+            const message = unanswered > 0 ? 
+                `You have ${unanswered} unanswered question(s). Are you sure you want to submit?` : 
+                'Are you sure you want to submit your test?';
+            
+            if (confirm(message)) {
+                submitTest();
+            }
+        }
+
+        function submitTest() {
+            clearInterval(timerInterval);
+
+            // Save results
+            localStorage.setItem('test_answers', JSON.stringify(answers));
+            localStorage.setItem('test_completed', 'true');
+
+            // Redirect to result page
+            window.location.href = '/result';
+        }
+
+        function showWarning(message) {
+            const alert = document.getElementById('warningAlert');
+            alert.textContent = message;
+            alert.classList.add('show');
+        }
+
+        // Notes functions
+        function saveNotes(questionId, noteContent) {
+            try {
+                const testIdentifier = testType === 'algorithm' ? testAlgorithm : testSubject;
+                const notesKey = `notes_${testIdentifier}_q${questionId}`;
+                if (noteContent.trim()) {
+                    localStorage.setItem(notesKey, noteContent);
+                } else {
+                    localStorage.removeItem(notesKey);
+                }
+            } catch (error) {
+                console.error('Error saving notes:', error);
+            }
+        }
+
+        function getNotes(questionId) {
+            try {
+                const testIdentifier = testType === 'algorithm' ? testAlgorithm : testSubject;
+                const notesKey = `notes_${testIdentifier}_q${questionId}`;
+                return localStorage.getItem(notesKey) || '';
+            } catch (error) {
+                console.error('Error retrieving notes:', error);
+                return '';
+            }
+        }
+    </script>
+</body>
+</html>
